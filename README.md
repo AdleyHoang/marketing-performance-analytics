@@ -80,6 +80,38 @@ These are findings within the analysed dataset and should not be interpreted as 
 - **Improve measurement:** monitor ROI alongside Spend, Revenue, CPC, and campaign context.
 - **Extend the modelling approach:** consider non-linear models or interaction terms, then validate them with a holdout sample or cross-validation before using them for forecasting or budget decisions.
 
+## Visual outputs
+
+The repository includes the exported figures used to examine campaign distributions, product/channel differences, predictor relationships, and regression diagnostics.
+
+### Distribution and outlier assessment
+
+| CTR distribution | ROI distribution |
+| --- | --- |
+| ![CTR boxplot](figures/Figure-01-CTR.png) | ![ROI boxplot](figures/Figure-02-ROI.png) |
+
+| CPC distribution | CPC histogram |
+| --- | --- |
+| ![CPC boxplot](figures/Figure-03-CPC.png) | ![CPC histogram](figures/Figure-04-CPC-Histogram.png) |
+
+### Product, channel, and performance relationships
+
+![ROI by product and marketing channel](figures/Figure-05-ROI-by-Product-and-Channel.png)
+
+![ROI and marketing spend by channel](figures/Figure-06-ROI-and-Spend-by-Channel.png)
+
+![ROI and revenue by product](figures/Figure-07-ROI-and-Revenue-by-Product.png)
+
+![CPC and ROI](figures/Figure-08-CPC-and-ROI.png)
+
+### Regression diagnostics
+
+![Residuals versus fitted values](figures/Figure-09-Residuals-vs-Fitted.png)
+
+![Q-Q plot of residuals](figures/Figure-10-QQ-Residuals.png)
+
+The diagnostic plots show a curved pattern in residuals versus fitted values and an upper-tail departure in the Q-Q plot. These are important caveats when interpreting the baseline linear regression.
+
 ## Repository structure
 
 ```text
