@@ -1,161 +1,86 @@
 # Marketing Performance & ROI Analytics
 
-An R-based marketing analytics case study exploring campaign efficiency, ROI variation, and the factors associated with marketing returns.
+An R-based marketing analytics case study examining campaign efficiency, return on investment (ROI), and the relationship between marketing spend, revenue, products, and marketing channels.
 
-**Academic context:** ISYS3446 — Visualisations and Predictive Analytics, RMIT University  
-**Result:** High Distinction (HD) · 90/100  
-**Project type:** Individual academic project  
-**Tools:** R · RStudio · ggplot2 · car
+**Academic result: High Distinction (HD)** — ISYS3446, Visualisations and Predictive Analytics, RMIT University.
 
----
+## Project overview
 
-## 01. Overview
+Marketing teams need to understand not only how much revenue campaigns generate, but also how efficiently marketing investment is converted into returns. This project explores campaign-level performance across products and marketing channels, then uses regression analysis to examine which numerical and categorical variables are associated with ROI.
 
-### Project context
+The workflow moves from data inspection and outlier assessment to exploratory analysis, regression modelling, model diagnostics, and business recommendations.
 
-Marketing performance is not defined by revenue alone. Campaigns can generate substantial revenue while delivering very different returns on marketing investment. This project analyses 12 months of campaign observations to understand how ROI varies across products and marketing channels, examine its relationships with campaign metrics, and compare regression specifications for explaining ROI.
+## Business questions
 
-### Business questions
+- How does ROI vary across products and marketing channels?
+- How are marketing spend, revenue, and cost per click (CPC) associated with ROI?
+- Do product or marketing-channel categories add explanatory value to an ROI regression model?
+- What should a marketing team investigate when allocating or optimizing campaign spend?
 
-- How does ROI differ across product and marketing-channel combinations?
-- What relationships exist between ROI, marketing spend, revenue, and cost per click (CPC)?
-- Do product or channel categories improve the explanatory performance of an ROI regression model?
-- What should marketers investigate when evaluating campaign efficiency?
+## Dataset
 
-### Selected results
+- **Source:** Marketing Analytics Dataset by Slidescope.
+- **Coverage:** 12 months of marketing campaign observations.
+- **Core fields:** Date, Product, Marketing_Channel, Spend, Revenue, ROI, CPC, CTR, Impressions, Clicks, and Conversions.
+- **Raw data:** Not included in this repository. The scripts expect the data to be available in R as `Marketing_Analytics_Dataset_by_Slidescope`.
 
-| Measure | Result |
-| --- | ---: |
-| Spend–ROI Pearson correlation | **−0.63** |
-| Revenue–ROI Pearson correlation | **+0.52** |
-| CPC–ROI Pearson correlation | **−0.30** |
-| Preferred baseline model | **ROI ~ Spend + Revenue** |
-| Baseline adjusted R² | **0.6759** |
-| Baseline residual standard error | **2.820** |
+## Analytical workflow
 
-The analysis is descriptive and exploratory. The regression model is a baseline explanatory model, not a validated forecasting solution.
+### 1. Data inspection and preparation
 
----
+The project checks data structure, descriptive summaries, missing values, full-row duplicates, and duplicate Date/Product/Marketing_Channel combinations. Potential outliers in CPC, CTR, and ROI are assessed using the IQR rule and boxplots.
 
-## 02. Data Preparation
+The analysis retains CTR and ROI outliers as potentially meaningful campaign observations. For selected CPC visualisations, it creates `df_clean` using the submitted threshold `CPC <= 30`. The main regression comparison uses the full `df` dataset.
 
-### Dataset
+### 2. Exploratory data analysis
 
-The analysis uses the Marketing Analytics Dataset by Slidescope, covering 12 months of campaign observations. Core variables include Date, Product, Marketing_Channel, Spend, Revenue, ROI, CPC, CTR, Impressions, Clicks, and Conversions.
+ROI distributions are compared across products and marketing channels. Scatterplots and correlation analysis examine relationships between ROI and Spend, Revenue, CPC, CTR, Clicks, and Impressions.
 
-The raw dataset is not included in this repository. The R scripts expect it to be loaded as `Marketing_Analytics_Dataset_by_Slidescope`.
+Reported relationships include:
+- Spend and ROI: approximately **-0.63**.
+- Revenue and ROI: approximately **+0.52**.
+- CPC and ROI: approximately **-0.30**.
 
-### Data quality checks
+The observed patterns suggest possible diminishing returns in spend and differences across product-channel combinations. These are descriptive associations, not causal effects.
 
-The preparation process checks data structure and types, missing values, full-row duplicates, repeated Date/Product/Marketing_Channel combinations, and logical values.
+### 3. Regression modelling
 
-- No missing values were reported.
-- No exact duplicate rows or repeated Date/Product/Marketing_Channel combinations were reported.
-- Potential outliers were assessed using the IQR rule.
+Four multiple linear regression specifications are compared:
 
-### Outlier treatment
-
-CTR and ROI outliers were retained because they may represent valid high-performing campaign observations rather than data errors.
-
-CPC contained 11 IQR outliers, including one extreme observation above 30 (maximum 30.505). The submitted workflow uses `CPC <= 30` to create `df_clean` for selected CPC visualisations. **The four regression specifications use the original full `df` dataset**, not `df_clean`.
-
-| CTR distribution | ROI distribution |
-| --- | --- |
-| ![CTR boxplot](figures/Figure-01-CTR.png) | ![ROI boxplot](figures/Figure-02-ROI.png) |
-
-| CPC distribution | CPC histogram |
-| --- | --- |
-| ![CPC boxplot](figures/Figure-03-CPC.png) | ![CPC histogram](figures/Figure-04-CPC-Histogram.png) |
-
----
-
-## 03. Exploratory Analysis
-
-### ROI across products and marketing channels
-
-The segmented boxplot highlights descriptive differences between product–channel combinations. Email shows comparatively strong and consistent returns for selected products, while Social Media also records strong outcomes but with greater variation. Search Engine performance is more dispersed, and Direct Mail is generally weaker in several combinations.
-
-![ROI by product and marketing channel](figures/Figure-05-ROI-by-Product-and-Channel.png)
-
-### ROI and marketing spend
-
-Spend has a negative Pearson correlation with ROI (**r = −0.63**). The channel-level scatterplots show a downward pattern, consistent with the possibility of diminishing returns at higher spend levels. This is an association, not evidence that increasing spend directly causes ROI to fall.
-
-![ROI and marketing spend by channel](figures/Figure-06-ROI-and-Spend-by-Channel.png)
-
-### ROI and revenue
-
-Revenue has a moderate positive association with ROI (**r = +0.52**). The relationship varies across products, so higher revenue should not automatically be interpreted as stronger investment efficiency.
-
-![ROI and revenue by product](figures/Figure-07-ROI-and-Revenue-by-Product.png)
-
-### CPC and ROI
-
-CPC has a weak negative association with ROI (**r = −0.30**), with substantial dispersion among campaigns. CPC alone is therefore not a strong indicator of campaign returns.
-
-![CPC and ROI](figures/Figure-08-CPC-and-ROI.png)
-
----
-
-## 04. Regression Modelling
-
-### Model objective
-
-Four multiple linear regression specifications were compared to examine whether Spend and Revenue explain ROI, and whether adding Product, Marketing_Channel, or CPC improves the baseline model.
-
-### Model comparison
-
-| Model | Specification | R² | Adjusted R² | Residual standard error |
+| Model | Specification | R-squared | Adjusted R-squared | Residual standard error |
 | --- | --- | ---: | ---: | ---: |
-| Model 1 | ROI ~ Spend + Revenue | 0.6824 | **0.6759** | **2.820** |
+| Model 1 | ROI ~ Spend + Revenue | 0.6824 | 0.6759 | 2.820 |
 | Model 2 | Model 1 + Marketing_Channel | 0.6824 | 0.6759 | 2.850 |
 | Model 3 | Model 1 + Product | 0.6899 | 0.6734 | 2.831 |
 | Model 4 | Model 1 + CPC | 0.6826 | 0.6727 | 2.834 |
 
-Model 1 was retained as the preferred baseline among the four reported specifications. Spend and Revenue were statistically significant in the reported baseline model (p < 0.001). The added categorical terms and CPC did not show statistically significant incremental contribution in their respective comparisons.
+Model 1 is preferred among the four reported comparisons because it ties for the highest adjusted R-squared and has the lowest residual standard error. Spend and Revenue are statistically significant in the reported baseline model. The additional terms in Models 2–4 do not show statistically significant incremental contribution in the reported comparisons.
 
-The reported VIF values for Spend and Revenue are approximately 1, indicating little evidence of multicollinearity between these two predictors.
+The reported VIF values for Spend and Revenue are approximately 1, indicating little evidence of multicollinearity between these two predictors in Model 1.
 
-### Model diagnostics
+### 4. Model diagnostics
 
-The Residuals vs Fitted plot shows a curved, U-shaped pattern, indicating that the linear specification does not capture all systematic structure. The Q-Q plot also departs from the reference line in the upper tail, suggesting imperfect residual normality and unusually large positive residuals.
+Residuals-versus-fitted and Q-Q plots are used to inspect the selected baseline model. The reported residuals-versus-fitted plot shows a curved/U-shaped pattern, while the Q-Q plot deviates in the upper tail. These patterns suggest that a simple linear specification may not fully capture the data structure.
 
-![Residuals versus fitted values](figures/Figure-09-Residuals-vs-Fitted.png)
+## Key findings
 
-![Q-Q plot of residuals](figures/Figure-10-QQ-Residuals.png)
+1. Spend and Revenue are the strongest numerical predictors among the variables compared in the reported regression models.
+2. Spend has a negative association with ROI, while Revenue has a positive association.
+3. Adding Product or Marketing_Channel did not materially improve adjusted model fit in the reported comparisons.
+4. CPC has a weaker negative association with ROI and was not statistically significant in Model 4.
+5. Residual patterns indicate potential non-linearity that the baseline linear model does not capture.
 
-These diagnostics matter: Model 1 is a preferred baseline among the specifications tested, but it should not be presented as a fully validated predictive model.
+These are findings within the analysed dataset and should not be interpreted as causal effects.
 
----
+## Business recommendations
 
-## 05. Recommendations
+- **Review spend efficiency:** investigate spend levels and campaign combinations where ROI appears to weaken. Treat diminishing returns as a hypothesis to test, not as a proven causal threshold.
+- **Evaluate product-channel combinations:** use descriptive ROI differences to identify combinations for further controlled testing.
+- **Investigate revenue quality:** examine cases where revenue is relatively high but ROI is comparatively low.
+- **Improve measurement:** monitor ROI alongside Spend, Revenue, CPC, and campaign context.
+- **Extend the modelling approach:** consider non-linear models or interaction terms, then validate them with a holdout sample or cross-validation before using them for forecasting or budget decisions.
 
-Based on the descriptive patterns and regression comparison:
-
-1. **Review spend efficiency by channel.** Investigate spend ranges where ROI weakens and test possible diminishing-return patterns with controlled experiments rather than applying a fixed budget threshold.
-2. **Test product–channel combinations.** Use the observed differences as hypotheses for further campaign testing, particularly combinations with stronger descriptive performance.
-3. **Investigate revenue quality.** Review campaigns where revenue is relatively high but ROI is comparatively low to understand their cost structure and efficiency.
-4. **Avoid optimizing CPC in isolation.** Consider CPC alongside revenue, spend, product, channel, and the wider campaign context.
-5. **Improve the modelling approach.** Explore non-linear specifications or interaction terms, then evaluate them on a holdout sample or through cross-validation before using them for forecasting or budget allocation.
-
----
-
-## 06. Scope & Limitations
-
-- The analysis covers a 12-month observational dataset and may not represent longer-term seasonality or structural changes.
-- Correlation and regression results describe associations and do not establish causal effects.
-- The model comparison is based on reported in-sample fit; out-of-sample predictive performance has not been established.
-- Residual diagnostics indicate non-linearity and upper-tail deviation, limiting confidence in the baseline linear specification.
-- CPC filtering applies to selected visualisations; the regression comparison uses the full dataset.
-- The raw dataset is not distributed with this repository. Reproduction requires access to the original source data.
-
-### Further work
-
-Future analysis could test Generalized Additive Models or tree-based methods, explore Product × Marketing_Channel interactions, and validate model performance on a separate holdout period.
-
----
-
-## Repository Structure
+## Repository structure
 
 ```text
 marketing-performance-analytics/
@@ -169,40 +94,51 @@ marketing-performance-analytics/
 ├── archive/
 │   └── original_submission.R
 └── figures/
-    ├── Figure-01-CTR.png
-    ├── Figure-02-ROI.png
-    ├── Figure-03-CPC.png
-    ├── Figure-04-CPC-Histogram.png
-    ├── Figure-05-ROI-by-Product-and-Channel.png
-    ├── Figure-06-ROI-and-Spend-by-Channel.png
-    ├── Figure-07-ROI-and-Revenue-by-Product.png
-    ├── Figure-08-CPC-and-ROI.png
-    ├── Figure-09-Residuals-vs-Fitted.png
-    └── Figure-10-QQ-Residuals.png
+    └── (generated charts)
 ```
 
-| Script | Purpose |
+| File | Purpose |
 | --- | --- |
 | `01_data_setup.R` | Checks packages and input data, loads the working data frame, and prepares categorical variables. |
 | `02_data_quality.R` | Inspects missing values, duplicates, distributions, and IQR outliers; creates the CPC-filtered dataset. |
-| `03_exploratory_analysis.R` | Produces ROI comparisons, scatterplots, correlation analysis, and exported figures. |
+| `03_exploratory_analysis.R` | Produces ROI comparisons, scatterplots, correlations, and exports figures. |
 | `04_regression_models.R` | Fits and compares the four reported regression specifications and checks VIF. |
 | `05_model_diagnostics.R` | Produces residual, Q-Q, and residual-distribution diagnostics for Model 1. |
 | `archive/original_submission.R` | Preserves the original assessed R script without modification. |
 
-## How to Run
+## How to run
 
-Run the scripts sequentially from the repository root in the same R session:
+Run the scripts in order from the repository root:
 
-1. Obtain and import the original dataset.
+1. Obtain the original dataset from its source and import it into R.
 2. Ensure the data frame is named `Marketing_Analytics_Dataset_by_Slidescope`.
 3. Install the required packages: `ggplot2` and `car`.
-4. Run `R/01_data_setup.R`, then `R/02_data_quality.R`.
-5. Run `R/03_exploratory_analysis.R`, `R/04_regression_models.R`, and `R/05_model_diagnostics.R`.
+4. Run `R/01_data_setup.R`.
+5. Run `R/02_data_quality.R`.
+6. Run `R/03_exploratory_analysis.R`.
+7. Run `R/04_regression_models.R`.
+8. Run `R/05_model_diagnostics.R`.
 
-The scripts create the `figures/` directory if it does not exist and export plots using their own output filenames. The ten curated portfolio figures shown above are the submitted visual outputs retained in the repository.
+The scripts create the `figures/` directory if it does not exist and export selected plots there. They are designed to be run sequentially in the same R session because later scripts use objects created earlier.
 
----
+## Limitations
 
-**Academic deliverable:** ISYS3446 — Visualisations and Predictive Analytics, Assignment 2  
-**Final result:** High Distinction (HD) · 90/100  
+- The analysis covers a 12-month dataset and may not capture longer-term seasonality or structural changes.
+- The dataset is observational; correlation and regression results do not establish causation.
+- Model comparison is based on in-sample fit and residual diagnostics. Out-of-sample predictive performance has not been established.
+- Residual diagnostics suggest potential non-linearity and upper-tail deviation.
+- The CPC filtering rule applies to selected visualisations; the main regression models use the unfiltered dataset.
+- The raw dataset is not distributed in this repository, so reproduction requires access to the original source data.
+
+## Tools and methods
+
+- **Language:** R
+- **Packages:** ggplot2, car
+- **Methods:** data inspection, missing-value and duplicate checks, IQR-based outlier assessment, exploratory data analysis, correlation analysis, multiple linear regression, VIF, and residual diagnostics.
+
+## Academic context
+
+**Course:** ISYS3446 – Visualisations and Predictive Analytics, RMIT University  
+**Result:** High Distinction (HD)
+
+The modular scripts in `R/` are a portfolio-oriented reorganization of the analytical workflow. The original assessed submission is retained separately in `archive/` for reference; it is not overwritten by the reorganized scripts.
